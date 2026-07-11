@@ -28,15 +28,19 @@ export const createSale = async (req, res) => {
 export const getSale = async (req, res) => {
   try {
     const q = req.query.q?.trim();
+    const date = req.query.date;
 
-    const whereClause = q
-      ? {
-          [Op.or]: [
-            { brand:    { [Op.iLike]: `%${q}%` } },
-            { category: { [Op.iLike]: `%${q}%` } },
-          ],
-        }
-      : {};
+    const whereClause = {
+      ...(q && {
+        [Op.or]: [
+          { brand: { [Op.iLike]: `%${q}%` } },
+          { category: { [Op.iLike]: `%${q}%` } },
+        ],
+      }),
+      ...(date && {
+        created_at: date,
+      }),
+   };
     
     const sales = await Sale.findAll({
       where: whereClause,
